@@ -40,7 +40,7 @@ async function estiloBase() {
     if (!r.ok) throw new Error('estilo');
     return await r.json();
   } catch {
-    // Sem o mapa de fundo (rede bloqueada): o Atlas continua funcionando sobre um fundo liso.
+    // Sem o mapa de fundo (rede bloqueada): o site continua funcionando sobre um fundo liso.
     return { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': '#E4EAE7' } }] };
   }
 }
@@ -68,7 +68,7 @@ async function carregar() {
   S.caps = pontos.ubs.filter((u) => u.tipo === 'CAPS');
   S.fora = pontos.ubs.filter((u) => u.fora);
   S.escolas = pontos.escolas;
-  // Atendimentos FICTÍCIOS, só para demonstrar o painel da UBS. Se o arquivo faltar, o resto do Atlas segue normal.
+  // Atendimentos FICTÍCIOS, só para demonstrar o painel da UBS. Se o arquivo faltar, o resto do site segue normal.
   try { S.atend = await json('atendimentos_ficticios.json'); } catch { S.atend = null; }
   S.base = cobertura(S.setores, S.ubs, S.p).cidade;
   const faixa = $('faixa-teste');
@@ -478,12 +478,12 @@ function montarControles() {
     montarControles();
     renderCidade();
     renderCard();
-    window.__atlas = { S, mapa, haversine }; // usado nas conferências automáticas
+    window.__ubsTimon = { S, mapa, haversine }; // usado nas conferências automáticas
   } catch (err) {
     console.error(err);
     const m = document.createElement('p');
     m.className = 'erro';
-    m.textContent = `O Atlas não abriu: ${err.message}. Recarregue a página.`;
+    m.textContent = `O mapa não abriu: ${err.message}. Recarregue a página.`;
     document.body.appendChild(m);
   }
 })();

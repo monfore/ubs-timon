@@ -191,7 +191,7 @@ export function montarDetalhes(alvo, a, aba, c) {
     h('div', { class: 'det-topo' },
       h('div', {},
         h('p', { class: 'card-zona' }, a ? (a.zona === 'urbana' ? 'Zona urbana' : 'Zona rural') : 'Timon (MA)'),
-        h('h2', { id: 'detalhes-titulo', class: 'det-nome' }, a ? a.nome : 'Sobre o Atlas')),
+        h('h2', { id: 'detalhes-titulo', class: 'det-nome' }, a ? a.nome : 'Sobre o projeto')),
       h('button', { type: 'button', class: 'fechar', 'aria-label': 'Fechar detalhes', onclick: c.onFecharDetalhes }, '×')),
     abas,
     conteudo,
@@ -245,7 +245,7 @@ function abaEducacao(a, c) {
     ], esc, 'Escolas mais próximas do centro do bairro'),
     h('p', { class: 'nota' }, media != null
       ? 'Ideb vai de 0 a 10. Escolas sem nota não tiveram alunos suficientes no Saeb ou não oferecem a etapa.'
-      : 'Localização das escolas: Catálogo de Escolas do INEP. O Ideb 2025 por escola entra numa próxima versão do Atlas.'),
+      : 'Localização das escolas: Catálogo de Escolas do INEP. O Ideb 2025 por escola entra numa próxima versão do projeto.'),
   ];
 }
 
@@ -330,13 +330,13 @@ function qualidade(q) {
   const semCoord = esc.filter((e) => e.problema.startsWith('Sem coordenadas')).length;
   const paral = esc.filter((e) => e.problema.startsWith('Escola paralisada')).length;
   if (semCoord) itens.push(h('li', {}, h('strong', {}, 'Escolas. '), `${semCoord} escolas em funcionamento estão sem localização no Catálogo do INEP e não aparecem no mapa. ${paral} escolas constam como paralisadas e também ficaram de fora.`));
-  itens.push(h('li', {}, h('strong', {}, 'Nomes de bairro. '), 'O endereço das UBS no CNES usa nomes populares (Vila do Bec, Cinturão Verde, Residencial Cocais) que não são bairros oficiais do IBGE. O Atlas usa sempre a localização do ponto, não o nome do bairro no cadastro.'));
+  itens.push(h('li', {}, h('strong', {}, 'Nomes de bairro. '), 'O endereço das UBS no CNES usa nomes populares (Vila do Bec, Cinturão Verde, Residencial Cocais) que não são bairros oficiais do IBGE. O mapa usa sempre a localização do ponto, não o nome do bairro no cadastro.'));
   return h('ul', { class: 'qualidade' }, itens);
 }
 
 function abaConecta() {
   return [
-    h('p', { class: 'det-lead' }, 'Este Atlas usa só dados abertos. Com os dados que a plataforma Conecta Timon já registra, a mesma tela poderia mostrar, por bairro:'),
+    h('p', { class: 'det-lead' }, 'Este projeto usa só dados abertos. Com os dados que a plataforma Conecta Timon já registra, a mesma tela poderia mostrar, por bairro:'),
     h('ul', { class: 'lista-conecta' },
       h('li', {}, h('strong', {}, 'Pedidos de zeladoria. '), 'Iluminação, buracos e entulho: quantos foram abertos, quanto tempo levaram para ser resolvidos e onde voltam a aparecer.'),
       h('li', {}, h('strong', {}, 'Agendamentos de saúde. '), 'Tempo de espera por especialidade e de onde vêm os pacientes.'),
