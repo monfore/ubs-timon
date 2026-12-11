@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UBS - Timon: acesso e atendimentos nas Unidades Básicas de Saúde</title>
+  <meta name="description" content="Mapa de Timon (MA) que mostra, bairro a bairro, quanto da população mora perto de uma Unidade Básica de Saúde (Censo 2022, CNES e INEP), com um painel de atendimentos feito com dados fictícios." />
+  <meta name="theme-color" content="#0B6E70" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='14' width='6' height='14' fill='%230aac23'/%3E%3Crect x='13' y='6' width='6' height='22' fill='%23fbb315'/%3E%3Crect x='22' y='10' width='6' height='18' fill='%23dc3c3d'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="pular" href="#seletor-bairro">Pular para a lista de bairros</a>
+
+  <div id="mapa" role="region" aria-label="Mapa de Timon. Clique num bairro para ver o resumo, ou use a lista de bairros."></div>
+
+  <div id="faixa-teste" class="faixa-teste" hidden>Dados de teste, inventados para desenvolver a interface. Não use estes números.</div>
+
+  <header class="topo">
+    <div class="marca">
+      <h1>UBS - Timon</h1>
+      <p>Acesso às UBS por bairro e um painel de atendimentos com dados fictícios.</p>
+    </div>
+    <div class="controles" role="toolbar" aria-label="Controles do mapa">
+      <label class="campo">
+        <span class="sr">Escolher bairro</span>
+        <select id="seletor-bairro"><option value="">Escolher bairro…</option></select>
+      </label>
+      <button type="button" id="btn-cidade" class="btn">Cidade inteira</button>
+      <label class="alternar"><input type="checkbox" id="tg-raio" /> Raio das UBS</label>
+      <label class="alternar"><input type="checkbox" id="tg-escolas" /> Escolas</label>
+    </div>
+  </header>
+
+  <aside id="cidade" class="painel-cidade" aria-labelledby="cidade-titulo">
+    <button type="button" class="aba-celular" id="abrir-cidade" aria-expanded="false" aria-controls="cidade-corpo">Resumo da cidade</button>
+    <div id="cidade-corpo" class="cidade-corpo"></div>
+  </aside>
+
+  <aside id="card" class="card" hidden aria-live="polite"></aside>
+
+  <section id="atend-cidade" class="detalhes" hidden aria-labelledby="pa-titulo" role="dialog" aria-modal="false"></section>
+
+  <section id="detalhes" class="detalhes" hidden aria-labelledby="detalhes-titulo" role="dialog" aria-modal="false"></section>
+
+  <div class="legenda" id="legenda" aria-label="Legenda"></div>
+
+  <footer class="credito">
+    Projeto independente de portfólio de Marcelo Monforte, feito com dados públicos.
+    Não é um site oficial da Prefeitura de Timon.
+    <button type="button" id="btn-metodo" class="link">Como foi calculado</button>
+  </footer>
+
+  <div id="dica" class="dica" role="tooltip" hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

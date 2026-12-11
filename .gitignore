@@ -1,0 +1,8 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+.vercel
+# Malha de setores do IBGE (50 MB): baixe do IBGE, veja o README
+dados_brutos/*.gpkg
