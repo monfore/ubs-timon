@@ -31,24 +31,27 @@
     </div>
   </header>
 
-  <aside id="cidade" class="painel-cidade" aria-labelledby="cidade-titulo">
-    <button type="button" class="aba-celular" id="abrir-cidade" aria-expanded="false" aria-controls="cidade-corpo">Resumo da cidade</button>
-    <div id="cidade-corpo" class="cidade-corpo"></div>
-  </aside>
+  <!-- No computador cada bloco fica solto na tela; no celular os três se empilham no rodapé -->
+  <div class="rodape">
+    <aside id="cidade" class="painel-cidade" aria-labelledby="cidade-titulo">
+      <button type="button" class="aba-celular" id="abrir-cidade" aria-expanded="false" aria-controls="cidade-corpo">Resumo da cidade</button>
+      <div id="cidade-corpo" class="cidade-corpo"></div>
+    </aside>
+
+    <div class="legenda" id="legenda" aria-label="Legenda"></div>
+
+    <footer class="credito">
+      Projeto independente de portfólio de Marcelo Monforte, feito com dados públicos.
+      Não é um site oficial da Prefeitura de Timon.
+      <button type="button" id="btn-metodo" class="link">Como foi calculado</button>
+    </footer>
+  </div>
 
   <aside id="card" class="card" hidden aria-live="polite"></aside>
 
   <section id="atend-cidade" class="detalhes" hidden aria-labelledby="pa-titulo" role="dialog" aria-modal="false"></section>
 
   <section id="detalhes" class="detalhes" hidden aria-labelledby="detalhes-titulo" role="dialog" aria-modal="false"></section>
-
-  <div class="legenda" id="legenda" aria-label="Legenda"></div>
-
-  <footer class="credito">
-    Projeto independente de portfólio de Marcelo Monforte, feito com dados públicos.
-    Não é um site oficial da Prefeitura de Timon.
-    <button type="button" id="btn-metodo" class="link">Como foi calculado</button>
-  </footer>
 
   <div id="dica" class="dica" role="tooltip" hidden></div>
 

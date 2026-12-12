@@ -13,7 +13,8 @@ maplibregl.setWorkerUrl(workerUrl);
 const BASE = import.meta.env.BASE_URL;
 const ESTILO_URL = 'https://tiles.openfreemap.org/styles/positron';
 const reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const celular = () => window.matchMedia('(max-width: 760px)').matches;
+// Mesmo critério do CSS: tela estreita, ou celular deitado (pouca altura)
+const celular = () => window.matchMedia('(max-width: 760px), (max-height: 500px)').matches;
 // Em tela de toque não existe "passar o mouse": o painel da UBS abre com um toque
 const temMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -108,9 +109,37 @@ function limites() {
   return b;
 }
 
+// Margens do mapa: a área útil é o que sobra entre os blocos que ficam por cima dele.
+// No celular elas são medidas na hora, porque o quadro de baixo muda de altura.
 function folgas() {
-  if (celular()) return { top: 160, bottom: 90, left: 20, right: 20 };
-  return { top: 110, bottom: 80, left: 400, right: 410 };
+  if (!celular()) return { top: 110, bottom: 80, left: 400, right: 410 };
+  const alto = window.innerHeight, largo = window.innerWidth;
+  const topo = document.querySelector('.topo').getBoundingClientRect().bottom;
+  const card = $('card');
+  const rc = card.hidden || getComputedStyle(card).display === 'none' ? null : card.getBoundingClientRect();
+  // Celular em pé: o quadro fica embaixo. Celular deitado: fica na lateral direita.
+  const naLateral = rc && rc.top < alto * 0.3;
+  const rr = document.querySelector('.rodape').getBoundingClientRect();
+  const top = Math.round(topo + 12);
+  const right = Math.round(naLateral ? Math.min(largo - rc.left + 12, largo - 120) : 16);
+  let bottom = Math.max(rc && !naLateral ? alto - rc.top : 0, alto - rr.top) + 12;
+  let left = 16;
+  // Celular deitado: o rodapé ocupa só a esquerda. Fica com o lado que deixa mais mapa livre.
+  if (rr.width < largo * 0.6) {
+    const esquerda = rr.right + 12;
+    const areaEmbaixo = (largo - 16 - right) * (alto - top - bottom);
+    const areaAoLado = (largo - esquerda - right) * (alto - top - 12);
+    if (areaAoLado > areaEmbaixo) { left = esquerda; bottom = Math.max(rc && !naLateral ? alto - rc.top + 12 : 12, 12); }
+  }
+  bottom = Math.round(Math.min(bottom, alto - top - 60));
+  left = Math.round(Math.min(left, largo - right - 80));
+  return { top, bottom: Math.max(bottom, 0), left, right };
+}
+
+// Altura do topo, usada pelo CSS do celular para posicionar a atribuição do mapa
+function medirTopo() {
+  const fim = document.querySelector('.topo').getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty('--topo-fim', `${Math.round(fim)}px`);
 }
 
 function fonteUbs() {
@@ -199,6 +228,8 @@ function aplicarEstados() {
 // ------------------------------------------------------------------ eventos do mapa
 function ligarEventos() {
   mapa.on('mousemove', (ev) => {
+    // Num toque, o navegador também manda um "mousemove"; sem mouse de verdade, a dica não aparece
+    if (!temMouse()) return;
     if (S.simAtivo) { mapa.getCanvas().style.cursor = 'crosshair'; esconderDica(); return; }
     const f = mapa.queryRenderedFeatures(ev.point, { layers: ['areas-cor', 'ubs'] });
     const u = f.find((x) => x.layer.id === 'ubs');
@@ -266,8 +297,14 @@ function abrirPainelUbs(id, fixar) {
   if (!fixar && S.painelId === id) return;
   S.painelId = id;
   S.painelFixo = fixar;
+  if (celular()) alternarCidade(false);
   renderCard();
   if (fixar) $('card').querySelector('.fechar')?.focus({ preventScroll: true });
+  // No celular o painel cobre a parte de baixo da tela: o mapa anda para a UBS ficar visível acima dele
+  if (fixar && celular()) {
+    const u = S.ubs.find((x) => x.id === id);
+    if (u) mapa.easeTo({ center: [u.lon, u.lat], padding: folgas(), duration: reduzMovimento ? 0 : 700 });
+  }
 }
 
 // Ao tirar o mouse da UBS, o quadro volta ao bairro, a não ser que o mouse entre nele ou a UBS esteja fixada
@@ -340,6 +377,7 @@ function selecionar(id, { mover = true } = {}) {
   const ctx = contextoProx(a);
   desenharLigacao(a, ctx.ubsProx[0]);
   if (mover) { S.painelId = null; S.painelFixo = false; }
+  if (celular()) alternarCidade(false);
   if (S.detalhesAberto) abrirDetalhes(S.aba);
   else renderCard();
   if (mover) {
@@ -369,6 +407,8 @@ function abrirDetalhes(aba) {
     onFecharDetalhes: fecharDetalhes,
   });
   det.hidden = false;
+  // Com pouca largura, as abas rolam de lado: a aba aberta precisa aparecer
+  det.querySelector('.aba[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   renderCard();
 }
 
@@ -406,6 +446,8 @@ function renderCidade() {
       S.simAtivo = !S.simAtivo;
       mapa.getCanvas().style.cursor = S.simAtivo ? 'crosshair' : '';
       renderCidade();
+      // No celular o resumo cobre o mapa: ele fecha para a pessoa poder tocar onde fica a nova UBS
+      if (S.simAtivo && celular()) alternarCidade(false);
     },
     onSugerir: () => {
       const m = melhorLocal(S.setores, ubsAtuais(), S.p);
@@ -423,6 +465,7 @@ function alternarCidade(abrir) {
   const aberto = abrir ?? b.getAttribute('aria-expanded') !== 'true';
   b.setAttribute('aria-expanded', String(aberto));
   $('cidade').classList.toggle('aberto', aberto);
+  document.body.classList.toggle('cidade-aberta', aberto);
 }
 
 // ------------------------------------------------------------------ controles
@@ -473,6 +516,8 @@ function montarControles() {
     await carregar();
     recalcular();
     montarLegenda($('legenda'), S.p, !S.ubs.length, Boolean(S.atend));
+    medirTopo();
+    window.addEventListener('resize', medirTopo);
     await iniciarMapa();
     aplicarEstados();
     montarControles();

@@ -270,33 +270,127 @@ td { border-bottom: 1px solid var(--grade); padding: 7px 8px 7px 0; }
 .leg-ubs { margin: 6px 0 0; color: var(--tinta-2); display: flex; align-items: center; gap: 6px; }
 .leg-ponto { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--rio); flex: none; }
 
+/* No computador, o rodapé não existe como caixa: cada bloco fica onde está posicionado */
+.rodape { display: contents; }
+
+/* Textos que mudam entre mouse e tela de toque */
+.so-toque { display: none; }
+@media (hover: none) {
+  .so-mouse { display: none; }
+  .so-toque { display: inline; }
+}
+
 /* ---------- celular ---------- */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) {
   body { font-size: 14px; }
-  .topo { top: 10px; left: 10px; right: 10px; flex-direction: column; gap: 8px; }
-  .marca h1 { font-size: 22px; }
+
+  /* topo: título curto e uma barra só com a lista de bairros e os botões */
+  .topo { top: 8px; left: 10px; right: 10px; flex-direction: column; gap: 6px; }
+  .marca h1 { font-size: 20px; }
   .marca p { display: none; }
-  .controles { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 2px; }
+  .controles { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px 2px; padding: 5px; }
   .campo { flex: 1 1 100%; min-width: 0; }
-  .controles select { width: 100%; min-width: 0; height: 40px; }
-  .alternar { padding: 0 6px; font-size: 13px; white-space: nowrap; gap: 4px; }
-  .maplibregl-ctrl-bottom-right { display: none; }
-  #btn-cidade { display: none; }
-  .legenda { display: none; }
-  .credito { left: 10px; right: 10px; bottom: 6px; font-size: 11px; line-height: 1.35; }
-  .painel-cidade { top: auto; bottom: 52px; left: 10px; right: 10px; width: auto; max-height: 70vh; }
-  .aba-celular { display: block; width: 100%; height: 44px; border: 0; background: #fff; border-radius: 12px; font-weight: 640; cursor: pointer; }
+  /* 16px evita que o iPhone dê zoom na página ao abrir a lista */
+  .controles select { width: 100%; min-width: 0; height: 40px; font-size: 16px; }
+  .alternar { height: 34px; padding: 0 8px; font-size: 13px; white-space: nowrap; gap: 6px; }
+  #btn-cidade { height: 34px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+
+  /* mapa: sem os botões de zoom (o zoom é com os dedos); a atribuição fica no alto, à direita */
+  .maplibregl-ctrl-bottom-right { top: calc(var(--topo-fim, 130px) + 6px); bottom: auto; right: 4px; }
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
+
+  /* rodapé: legenda, resumo da cidade e aviso, empilhados na parte de baixo */
+  .rodape {
+    display: flex; flex-direction: column; gap: 6px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; pointer-events: none;
+  }
+  .rodape > * { pointer-events: auto; }
+  .legenda {
+    position: static; order: 1; width: auto; margin: 0 10px;
+    padding: 7px 10px; font-size: 12px; line-height: 1.3;
+  }
+  .leg-titulo { margin: 0 0 4px; }
+  .leg-lista { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .leg-lista li { justify-content: flex-start; }
+  .leg-lista .selo { font-size: 12.5px; gap: 5px; }
+  .leg-regra { display: none; }
+  .leg-ubs { margin-top: 4px; }
+  body.cidade-aberta .legenda { display: none; }
+
+  .painel-cidade {
+    position: static; order: 2; width: auto; margin: 0 10px;
+    max-height: 62vh; max-height: 62dvh;
+  }
+  .aba-celular {
+    position: sticky; top: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: 44px; border: 0; background: #fff; border-radius: 12px; font-weight: 640; cursor: pointer;
+  }
+  .aba-celular::after {
+    content: ''; width: 7px; height: 7px; border: solid var(--tinta-2); border-width: 0 2px 2px 0;
+    transform: translateY(2px) rotate(-135deg);
+  }
+  .aba-celular[aria-expanded='true']::after { transform: translateY(-2px) rotate(45deg); }
   .painel-cidade:not(.aberto) .cidade-corpo { display: none; }
   .painel-cidade.aberto .aba-celular { border-bottom: 1px solid var(--linha); border-radius: 12px 12px 0 0; }
-  .card { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 62vh; border-radius: 14px 14px 0 0; }
-  body.com-faixa .painel-cidade, body.com-faixa .card { top: auto; }
+  .ranking-btn { padding-top: 8px; padding-bottom: 8px; }
+
+  .credito {
+    position: static; order: 3; max-width: none;
+    background: rgba(255, 255, 255, 0.94); padding: 6px 12px 8px;
+    font-size: 11.5px; line-height: 1.4; text-shadow: none;
+  }
+  .credito .link { padding: 8px 0; margin: -8px 0; }
+
+  /* quadro do bairro e da UBS: folha presa embaixo, mais baixa, para o mapa continuar visível */
+  .card {
+    top: auto; bottom: 0; left: 0; right: 0; width: auto;
+    max-height: 46vh; max-height: 46dvh;
+    border-radius: 16px 16px 0 0; padding: 12px 16px 12px;
+    box-shadow: 0 -4px 24px rgba(22, 36, 46, 0.18);
+  }
+  .card-nome { font-size: 24px; margin-bottom: 6px; }
+  .card-destaque { margin: 8px 0 6px; }
+  .card-destaque strong { font-size: 26px; }
+  .card-barra { margin-bottom: 10px; }
+  .card-dados { gap: 5px; margin-bottom: 12px; }
+  .card-dados > div { padding-bottom: 5px; }
+  .card-dados .link { padding: 8px 0; margin: -8px 0; }
+  /* sticky dentro de caixa com padding conta a partir do padding (12px): por isso 0 e -12px */
+  .card > .btn-primario { position: sticky; bottom: 0; box-shadow: 0 0 0 12px #fff; }
+  /* nome e botão de fechar continuam à vista quando o quadro rola */
+  .card-topo, .pu-topo {
+    position: sticky; top: -12px; z-index: 2; background: #fff;
+    margin-top: -12px; padding-top: 12px;
+  }
+  .card.card-vazio { display: none; }
+  .card.card-ubs { max-height: 64vh; max-height: 64dvh; }
+  .fechar { width: 44px; height: 44px; margin: -6px -8px 0 0; }
+
+  body.com-faixa .card { top: auto; }
   body.com-faixa .topo { top: 52px; }
+
+  /* painéis de tela inteira */
   .detalhes { width: 100%; padding: 14px 16px 0; }
+  .aba { padding: 12px 12px; }
   .pa-duas { grid-template-columns: 1fr; gap: 0; }
   .pu-kpis-4 { grid-template-columns: repeat(2, 1fr); }
-  .card.card-vazio { display: none; }
-  .card.card-ubs { max-height: 78vh; }
   .det-nome { font-size: 26px; }
+}
+
+/* celular deitado: topo numa linha só e o quadro do bairro ou da UBS na lateral direita */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topo { flex-direction: row; align-items: center; gap: 12px; }
+  .marca { flex: none; }
+  .controles { width: auto; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-start; min-width: 0; }
+  .campo { flex: 1 1 auto; max-width: 280px; }
+  .rodape { right: auto; width: min(380px, 50vw); }
+  .credito { border-radius: 0 10px 0 0; }
+  .card, .card.card-ubs {
+    top: calc(var(--topo-fim, 56px) + 8px); bottom: 8px; left: auto; right: 8px;
+    width: min(360px, 46vw); max-height: none; border-radius: 12px;
+  }
+  .maplibregl-ctrl-bottom-right { top: calc(var(--topo-fim, 56px) + 6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

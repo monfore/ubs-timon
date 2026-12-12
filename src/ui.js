@@ -53,7 +53,9 @@ export function montarLegenda(alvo, p, semUbs, comAtendimentos = false) {
       h('li', {}, selo('atencao'), h('span', { class: 'leg-regra' }, `${fmtPct(p.limiar_atencao)} a ${fmtPct(p.limiar_bom)}`)),
       h('li', {}, selo('prioridade'), h('span', { class: 'leg-regra' }, `menos de ${fmtPct(p.limiar_atencao)}`)),
     ),
-    comAtendimentos ? h('p', { class: 'leg-ubs' }, h('i', { class: 'leg-ponto', 'aria-hidden': 'true' }), 'UBS: passe o mouse para ver os atendimentos (dados fictícios)') : null,
+    comAtendimentos ? h('p', { class: 'leg-ubs' }, h('i', { class: 'leg-ponto', 'aria-hidden': 'true' }),
+      h('span', { class: 'so-mouse' }, 'UBS: passe o mouse para ver os atendimentos (dados fictícios)'),
+      h('span', { class: 'so-toque' }, 'Toque numa UBS para ver os atendimentos (dados fictícios)')) : null,
   ].filter(Boolean));
 }
 
@@ -89,7 +91,10 @@ export function montarCidade(alvo, c) {
   const simBloco = !sim.disponivel ? null : h('div', { class: 'sim' },
     h('h3', {}, 'E se abrisse mais uma UBS?'),
     sim.ativo
-      ? h('p', { class: 'sim-txt' }, 'Clique no mapa onde a nova UBS ficaria. O mapa e os números se recalculam na hora.')
+      ? h('p', { class: 'sim-txt' },
+        h('span', { class: 'so-mouse' }, 'Clique no mapa onde a nova UBS ficaria.'),
+        h('span', { class: 'so-toque' }, 'Toque no mapa onde a nova UBS ficaria.'),
+        ' O mapa e os números se recalculam na hora.')
       : h('p', { class: 'sim-txt' }, 'Teste um endereço e veja quantos moradores passariam a ter uma UBS por perto.'),
     sim.ganho != null
       ? h('p', { class: 'sim-res' }, h('strong', {}, `+${fmtNum(sim.ganho)}`), ' moradores passam a ter uma UBS por perto')
@@ -122,7 +127,9 @@ export function montarCardVazio(alvo, c) {
     h('p', { class: 'card-vazio-txt' }, 'Clique num bairro no mapa ou use a lista no alto para ver quantos moradores vivem perto de uma UBS.'),
     c.comAtendimentos ? h('p', { class: 'card-vazio-txt card-vazio-ubs' },
       h('i', { class: 'leg-ponto', 'aria-hidden': 'true' }),
-      h('span', {}, 'Passe o mouse numa UBS para ver os atendimentos dela (dados fictícios).')) : null,
+      h('span', {},
+        h('span', { class: 'so-mouse' }, 'Passe o mouse numa UBS para ver os atendimentos dela (dados fictícios).'),
+        h('span', { class: 'so-toque' }, 'Toque numa UBS para ver os atendimentos dela (dados fictícios).'))) : null,
   ].filter(Boolean));
 }
 

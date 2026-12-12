@@ -46,7 +46,9 @@ function barra(x0, y, w, h, r = 4) {
  * opcoes: {max, ref:{valor, rotulo, texto}, rotuloLarg, descricao}
  */
 export function barrasH(linhas, opcoes = {}) {
-  const W = opcoes.largura ?? 560, rotL = opcoes.rotuloLarg ?? 132, valL = 64, altLinha = opcoes.altLinha ?? 28, esp = 14;
+  // Sem largura definida, o gráfico se desenha mais estreito no celular para o texto não ficar miúdo
+  const W = opcoes.largura ?? (window.matchMedia('(max-width: 760px), (max-height: 500px)').matches ? 380 : 560);
+  const rotL = opcoes.rotuloLarg ?? 132, valL = 64, altLinha = opcoes.altLinha ?? 28, esp = 14;
   const topo = opcoes.ref ? 22 : 6;
   const H = topo + linhas.length * altLinha + 6;
   const x0 = rotL, larg = W - rotL - valL - (opcoes.valoresNaColuna ? 12 : 0);
