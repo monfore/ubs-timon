@@ -2,7 +2,7 @@
 
 Mapa interativo que mostra, bairro por bairro, quanto da população de Timon (MA) mora perto de uma Unidade Básica de Saúde (UBS).
 
-**Site:** https://atlas-timon.vercel.app
+**Site:** https://ubs-timon.vercel.app
 
 ![Tela do site com o bairro Parque Piauí selecionado e o painel de atendimentos da UBS Bela Vista](docs/tela.jpg)
 
